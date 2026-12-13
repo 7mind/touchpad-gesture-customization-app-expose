@@ -16,7 +16,7 @@ buildNpmPackage {
 
   inherit src;
 
-  npmDepsHash = "sha256-UPTcatGg688w2tCQUX2wl10zcb6eaI07TvbVspsXJnc=";
+  npmDepsHash = "sha256-Am1Nv2GiB2DXotj99PkqAej+KjGLNw9FUHGVfVAS8pI=";
 
   nativeBuildInputs = [ glib ];
 

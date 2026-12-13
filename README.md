@@ -60,6 +60,10 @@ This extension modifies and extends existing touchpad gestures on GNOME using Wa
 - I have removed the support for X11 since I only use Wayland, but this can be added again in the future if needed and if someone is willing to support this.
 - There is a bug in GNOME 49 which break the extension, you have to upgrade to GNOME 49.3 or compile it from source for the extension to work again.
 
+## Compatibility
+
+The extension supports from GNOME Shell 45 onward. For older version of GNOME, please use [gnome-gesture-improvements](https://github.com/harshadgavali/gnome-gesture-improvements). Install the build from extensions.gnome.org that matches your shell version, or use the matching branch when installing from source.
+
 ## Installation
 
 ### Nix / NixOS
@@ -257,6 +261,18 @@ And log out and log in again.
 | Volume Control             | Increase/decrease system volume                 | 3/4     |
 | Keyboard Backlight Control | Increase/decrease keyboard backlight            | 3/4     |
 
+| Tap Gesture Actions    | Description                                     | Fingers |
+| :--------------------- | :---------------------------------------------- | :------ |
+| Toggle Overview        | Open or close the overview                      | 3/4     |
+| Toggle Desktop         | Minimize all windows, tap again to restore them | 3/4     |
+| Show Notification List | Show GNOME notification                         | 3/4     |
+| Close Window           | Close the focused window                        | 3/4     |
+| Play/Pause             | Play or pause media                             | 3/4     |
+| Next Track             | Play the next track                             | 3/4     |
+| Previous Track         | Play the previous track                         | 3/4     |
+| Mute/Unmute            | Mute or unmute system volume                    | 3/4     |
+| Screenshot             | Open the screenshot tool                        | 3/4     |
+
 | Application Gestures Actions (\*) | Description                                      |
 | :-------------------------------- | :----------------------------------------------- |
 | Forward/Backward                  | Go back or forward in browser tab                |
@@ -287,6 +303,14 @@ And log out and log in again.
 - In addition to swiping, resting 3/4 fingers on the touchpad (a *hold* gesture) toggles play/pause. The action fires as soon as the hold is registered, so you get immediate feedback that the gesture was recognised. Note that libinput only reports a hold once the fingers have been still for a short moment, so a quick tap does not trigger it.
 - Media Control sends the standard media keys (`XF86AudioNext` / `XF86AudioPrev` / `XF86AudioPlay`), so it applies to whichever player GNOME currently considers active, exactly as pressing the media keys on a keyboard would. It is not tied to any specific application.
 - How far you need to swipe before a track changes scales with the **Touchpad swipe speed** setting: raising it makes media swipes trigger with a shorter movement.
+- Resting your fingers doesn't toggle play/pause for a finger count that has a tap action, because every tap starts with a rest.
+
+#### Tap Gesture Notes
+
+- Rest your fingers and lift 180–480 ms after touching down. Getting the timing right can take a little practice. Quicker taps (lifting before 180 ms) can't trigger an action because they register as a middle click for 3-fingers and cannot be overridden.
+- Moving your fingers turns the tap into a swipe, so no tap action fires.
+- Media actions send the standard media keys, the same way Media Control does.
+- Setting a tap action turns off Media Control's play/pause on finger rest for the same number of fingers.
 
 #### Keyboard Backlight Notes
 - This will only work if you have a Keyboard Backlight tile in Gnome quick settings.
@@ -297,6 +321,10 @@ And log out and log in again.
 - If you are using an older version of GNOME, there might be a bug which prevent the extension from detecting **hold and swipe gesture** and **pinch gesture**. If you face this problem, the gesture can only work if the mouse pointer is pointed at the desktop or top panel.
 - (\*\*) **App Exposé / current application windows** is exposed as a sub-mode of the existing Overview gesture rather than a standalone gesture. Set _Overview navigation states_ to _App overview on down_ in the extension preferences (see _Customization_ below). With this mode active, swiping up still opens the regular overview / app grid; swiping down past a small threshold filters the overview to windows of the currently focused application (similar to macOS App Exposé). Reversing direction within the same swipe restores the regular overview. The mode falls back to the standard overview when no app is focused or when no app windows are eligible for spreading.
 - **Grouped Overview** is a persistent normal-window-picker policy, not a gesture mode. It leaves workspace thumbnails and individual `WindowPreview` interactions under GNOME Shell's control.
+
+## Troubleshooting
+
+If you run into issues, check the [common issues](./docs/troubleshooting/common-issues.md.md) section for help before submitting a ticket.
 
 ## Customization
 

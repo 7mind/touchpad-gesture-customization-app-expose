@@ -2,6 +2,7 @@
 
 build/
 node_modules/
+/result
 /debug/20260923-120000-headless-*
 /debug/grouped-overview-runtime/
 /debug/20260928-203300-preferences-probe.js
