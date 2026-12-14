@@ -1,5 +1,6 @@
 import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
+import {ExtensionState} from 'resource:///org/gnome/shell/misc/extensionUtils.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {SearchController} from 'resource:///org/gnome/shell/ui/searchController.js';
 import {Workspace} from 'resource:///org/gnome/shell/ui/workspace.js';
@@ -10,6 +11,8 @@ import {
     getOverviewWorkspaces,
     invalidateWorkspaceLayout,
 } from './overviewInternals.js';
+
+const DASH_IT_UUID = 'dash-it@mr-pixel-dev';
 
 export class ApplicationWindowOverview {
     private _app: Shell.App | null = null;
@@ -44,8 +47,9 @@ export class ApplicationWindowOverview {
         this._app = app;
         this._updateWindows();
 
-        if (this._windows.length === 0) {
+        if (!this._windows.some(this._hasWindow)) {
             this._app = null;
+            this._windows = [];
             return false;
         }
 
@@ -67,7 +71,8 @@ export class ApplicationWindowOverview {
         this._windowsChangedSignalId = app.connect('windows-changed', () => {
             this._updateWindows();
 
-            if (this._windows.length <= 1) Main.overview.hide();
+            if (this._windows.filter(this._hasWindow).length <= 1)
+                Main.overview.hide();
         });
 
         return true;
@@ -97,8 +102,9 @@ export class ApplicationWindowOverview {
         this._removeWindowsRejectedByRestoredFilter();
         this._restoreWindowFiltering();
 
-        if (this._windows.length === 1 && !Main.overview.visible)
-            Main.activateWindow(this._windows[0]);
+        const remaining = this._windows.filter(this._hasWindow);
+        if (remaining.length === 1 && !Main.overview.visible)
+            Main.activateWindow(remaining[0]);
 
         this._app = null;
         this._windows = [];
@@ -118,9 +124,13 @@ export class ApplicationWindowOverview {
         this._refreshWorkspaceWindows();
     }
 
-    private _hasWindow(window: Meta.Window): boolean {
-        return this._windows.includes(window);
-    }
+    private readonly _hasWindow = (window: Meta.Window): boolean =>
+        shouldShowInApplicationOverview(
+            window,
+            this._windows,
+            Main.extensionManager.lookup(DASH_IT_UUID)?.state ===
+                ExtensionState.ACTIVE
+        );
 
     private _updateWindows(): void {
         if (this._app === null) {
@@ -132,7 +142,7 @@ export class ApplicationWindowOverview {
     }
 
     private _patchWindowFiltering(): void {
-        const hasWindow = (window: Meta.Window) => this._hasWindow(window);
+        const hasWindow = this._hasWindow;
         const getThumbnailIsOverviewWindow = () =>
             this._thumbnailIsOverviewWindow;
         const workspacePrototype = Workspace.prototype;
@@ -141,12 +151,7 @@ export class ApplicationWindowOverview {
         this._workspaceIsOverviewWindow = workspacePrototype._isOverviewWindow;
         this._thumbnailIsOverviewWindow = thumbnailPrototype._isOverviewWindow;
 
-        workspacePrototype._isOverviewWindow = function (
-            this: Workspace,
-            window: Meta.Window
-        ) {
-            return shouldShowInApplicationOverview(window, hasWindow);
-        };
+        workspacePrototype._isOverviewWindow = hasWindow;
 
         thumbnailPrototype._isOverviewWindow = function (
             this: WorkspaceThumbnail,
@@ -203,9 +208,7 @@ export class ApplicationWindowOverview {
                 const shouldAdd =
                     !workspace.containsMetaWindow(window) &&
                     workspace._isMyWindow(window) &&
-                    shouldShowInApplicationOverview(window, candidate =>
-                        this._hasWindow(candidate)
-                    );
+                    this._hasWindow(window);
 
                 if (!shouldAdd) continue;
 

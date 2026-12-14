@@ -1,14 +1,18 @@
-export type OverviewWindowFilter<TWindow> = (window: TWindow) => boolean;
-
 export type ApplicationOverviewWindow = {
     skip_taskbar: boolean;
+    minimized: boolean;
 };
 
 export function shouldShowInApplicationOverview<
     TWindow extends ApplicationOverviewWindow,
 >(
     window: TWindow,
-    isApplicationWindow: OverviewWindowFilter<TWindow>
+    applicationWindows: readonly TWindow[],
+    dashItActive: boolean
 ): boolean {
-    return !window.skip_taskbar && isApplicationWindow(window);
+    return (
+        !window.skip_taskbar &&
+        !(dashItActive && window.minimized) &&
+        applicationWindows.includes(window)
+    );
 }

@@ -11,29 +11,52 @@ function assertEqual(actual, expected, message) {
 }
 
 const minimizedApplicationWindow = {minimized: true, skip_taskbar: false};
+const visibleApplicationWindow = {minimized: false, skip_taskbar: false};
 const otherWindow = {minimized: false, skip_taskbar: false};
 const skippedApplicationWindow = {minimized: false, skip_taskbar: true};
-const isApplicationWindow = window =>
-    window === minimizedApplicationWindow ||
-    window === skippedApplicationWindow;
+const applicationWindows = [
+    visibleApplicationWindow,
+    minimizedApplicationWindow,
+    skippedApplicationWindow,
+];
 
 assertEqual(
     shouldShowInApplicationOverview(
         minimizedApplicationWindow,
-        isApplicationWindow
+        applicationWindows,
+        false
     ),
     true,
-    'application overview must override global overview exclusions'
+    'without Dash It, application overview must include minimized windows'
 );
 assertEqual(
-    shouldShowInApplicationOverview(otherWindow, isApplicationWindow),
+    shouldShowInApplicationOverview(
+        minimizedApplicationWindow,
+        applicationWindows,
+        true
+    ),
+    false,
+    'Dash It already shows the minimized window'
+);
+assertEqual(
+    shouldShowInApplicationOverview(
+        visibleApplicationWindow,
+        applicationWindows,
+        true
+    ),
+    true,
+    'Dash It must not hide visible application windows'
+);
+assertEqual(
+    shouldShowInApplicationOverview(otherWindow, applicationWindows, true),
     false,
     'application overview must exclude windows from other applications'
 );
 assertEqual(
     shouldShowInApplicationOverview(
         skippedApplicationWindow,
-        isApplicationWindow
+        applicationWindows,
+        false
     ),
     false,
     'application overview must retain the native skip-taskbar exclusion'
